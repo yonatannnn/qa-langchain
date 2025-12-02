@@ -1,99 +1,192 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Telegram AI Assistant
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A NestJS-based Telegram AI assistant that provides intelligent text storage, vector search, chat functionality, and quiz generation using OpenAI and Pinecone.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Features
 
-## Description
+- **Text Storage & Vectorization**: Store and vectorize user text using OpenAI embeddings and Pinecone
+- **Intelligent Chat**: Ask questions based on stored text with context-aware responses
+- **Quiz Generation**: Generate quizzes from stored text with multiple difficulty levels
+- **User Management**: Complete user lifecycle management with data reset capabilities
+- **Chat History**: Track and manage conversation history with filtering options
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Tech Stack
 
-## Project setup
+- **Framework**: NestJS
+- **Database**: MongoDB (via Mongoose)
+- **Vector Database**: Pinecone
+- **AI/ML**: OpenAI (GPT-3.5-turbo, text-embedding-3-small)
+- **Language**: TypeScript
 
-```bash
-$ npm install
-```
+## Prerequisites
 
-## Compile and run the project
+- Node.js (v18 or higher)
+- MongoDB instance
+- Pinecone account and API key
+- OpenAI API key
+
+## Installation
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+# Install dependencies
+npm install
 ```
 
-## Run tests
+## Environment Variables
+
+Create a `.env` file in the root directory with the following variables:
+
+```env
+# MongoDB
+MONGODB_URI=mongodb://localhost:27017/telegram-ai-bot
+
+# Pinecone
+PINECONE_API_KEY=your_pinecone_api_key
+
+# OpenAI
+OPENAI_API_KEY=your_openai_api_key
+
+# Server
+PORT=3000
+```
+
+## Running the Application
 
 ```bash
-# unit tests
-$ npm run test
+# Development mode
+npm run start:dev
 
-# e2e tests
-$ npm run test:e2e
+# Production mode
+npm run build
+npm run start:prod
 
-# test coverage
-$ npm run test:cov
+# Watch mode
+npm run start:debug
 ```
 
-## Deployment
+The application will be available at `http://localhost:3000` (or the port specified in your `.env` file).
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## API Endpoints
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### User Management
+
+#### Create / Get User
+- **POST** `/user`
+- Create a new user or retrieve an existing user
+- Body: `{ "telegramUserId": "string", "telegramUsername": "string" }`
+
+#### Reset User Data
+- **POST** `/user/reset/:telegramUserId`
+- Reset all user data (vectors and text chunks)
+
+#### Delete User
+- **DELETE** `/user/:telegramUserId`
+- Completely delete user and all their data
+
+### Text Storage
+
+#### Store Text
+- **POST** `/text/store`
+- Store and vectorize text for a user
+- Body: `{ "telegramUserId": "string", "text": "string", "source": "string (optional)" }`
+
+#### Get Chunks Count
+- **GET** `/text/chunks/count/:telegramUserId`
+- Get number of text chunks stored for a user
+
+#### Get User Text Info
+- **GET** `/text/info/:telegramUserId`
+- Get detailed information about user's stored texts
+
+### Chat / Question Answering
+
+#### Ask Question
+- **POST** `/chat/ask`
+- Ask a question based on user's stored text
+- Body: `{ "telegramUserId": "string", "question": "string", "maxResults": "number (optional)", "model": "string (optional)" }`
+
+#### Get Chat History
+- **GET** `/chat/history/:telegramUserId?limit=20`
+- Get complete chat history for a user
+
+#### Get Filtered Chat History
+- **GET** `/chat/history/:telegramUserId/filtered?role=user&startDate=2024-01-01&endDate=2024-12-31&limit=20`
+- Get filtered chat history by role or date range
+
+#### Clear Chat History
+- **DELETE** `/chat/history/:telegramUserId`
+- Clear chat history for a single user
+
+#### Get Conversation Summary
+- **GET** `/chat/summary/:telegramUserId`
+- Get conversation statistics only
+
+#### Get Chat Status
+- **GET** `/chat/status/:telegramUserId`
+- Get current chat status and last message
+
+### Quiz Generation
+
+#### Generate Quiz
+- **POST** `/quiz/generate`
+- Generate a quiz from user's stored text
+- Body: `{ "telegramUserId": "string", "questionCount": "number (optional)", "difficulty": "easy|medium|hard (optional)", "quizType": "multiple_choice|true_false (optional)", "topic": "string (optional)", "model": "string (optional)" }`
+
+#### Submit Quiz
+- **POST** `/quiz/submit`
+- Submit answers for a quiz and get results
+- Body: `{ "quizId": "string", "answers": [{ "questionId": "string", "selectedAnswer": "number" }] }`
+
+#### Get Quiz
+- **GET** `/quiz/:quizId`
+- Get quiz details (without correct answers for pending quizzes)
+
+#### Get User Quizzes
+- **GET** `/quiz/user/:telegramUserId?limit=10`
+- Get all quizzes for a user
+
+#### Get User Quiz Statistics
+- **GET** `/quiz/stats/:telegramUserId`
+- Get quiz performance statistics for a user
+
+#### Delete Quiz
+- **DELETE** `/quiz/:quizId`
+- Delete a specific quiz
+
+## Testing
 
 ```bash
-$ npm install -g mau
-$ mau deploy
+# Unit tests
+npm run test
+
+# E2E tests
+npm run test:e2e
+
+# Test coverage
+npm run test:cov
+
+# Watch mode
+npm run test:watch
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## Project Structure
 
-## Resources
+```
+src/
+├── modules/
+│   ├── user/           # User management module
+│   ├── vector-store/   # Pinecone vector storage service
+│   ├── text-storage/   # Text storage and chunking
+│   ├── chat/           # Chat and Q&A functionality
+│   └── quiz/           # Quiz generation and management
+├── app.module.ts       # Root application module
+└── main.ts            # Application entry point
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+## Documentation
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+For detailed API documentation, see [documentation.md](./documentation.md).
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+MIT
